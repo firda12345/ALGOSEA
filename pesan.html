@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesan Polybag — ALGOSEA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #fdf5e6;
+            color: #15120f;
+            min-height: 100vh;
+            padding: 20px 16px;
+        }
+        .topbar {
+            max-width: 640px;
+            margin: 0 auto 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .back-link {
+            color: #1b4332;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+        .card {
+            max-width: 640px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 24px 20px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+            border-top: 5px solid #1b4332;
+        }
+        h1 { font-size: 1.5rem; color: #1b4332; margin-bottom: 6px; }
+        .subtitle { font-size: 0.9rem; color: #52796f; margin-bottom: 20px; line-height: 1.5; }
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-size: 0.85rem; font-weight: 700; color: #3d2b1f; margin-bottom: 6px; }
+        input, select, textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: inherit;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2d6a4f;
+        }
+        .btn {
+            width: 100%;
+            background: #1b4332;
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 6px;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        .btn:hover { background: #2d6a4f; }
+        .btn-wa {
+            background: #25d366;
+            color: #ffffff;
+        }
+        .btn-wa:hover { background: #1ebe5b; }
+        .btn-outline {
+            background: transparent;
+            color: #1b4332;
+            border: 1px solid #1b4332;
+            margin-top: 10px;
+        }
+        .pkg-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .pkg {
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px;
+            cursor: pointer;
+            text-align: center;
+        }
+        .pkg.active {
+            border-color: #1b4332;
+            background: #e8f5e9;
+        }
+        .pkg strong { display: block; color: #1b4332; font-size: 0.95rem; }
+        .pkg span { font-size: 0.82rem; color: #555; }
+        .pay-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .pay-option {
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 700;
+            color: #1b4332;
+            font-size: 0.92rem;
+        }
+        .pay-option.active {
+            border-color: #1b4332;
+            background: #e8f5e9;
+        }
+        .pay-info {
+            background: #f4f7f4;
+            border: 1px dashed #2d6a4f;
+            border-radius: 12px;
+            padding: 14px;
+            margin: 12px 0 14px 0;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #15120f;
+        }
+        .total-box {
+            background: #f4f7f4;
+            padding: 14px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 14px 0;
+            font-weight: 700;
+            color: #1b4332;
+        }
+        .hidden { display: none; }
+        .msg {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            background: #e8f5e9;
+            color: #1b4332;
+            line-height: 1.5;
+        }
+        .thank-box {
+            text-align: center;
+            padding: 10px 4px;
+        }
+        .thank-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .summary-list {
+            text-align: left;
+            background: #f4f7f4;
+            padding: 14px;
+            border-radius: 12px;
+            margin: 14px 0;
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <a href="index.html" class="back-link">&larr; Kembali ke Beranda</a>
+        <span id="userLabel" style="font-size:0.85rem;color:#52796f;"></span>
+    </div>
+
+    <!-- STEP 1: REGISTER / LOGIN -->
+    <section id="authCard" class="card">
+        <h1>Daftar Akun Pembeli</h1>
+        <p class="subtitle">Silakan buat akun dengan email dan password untuk mulai memesan polybag ALGOSEA.</p>
+        <form id="authForm">
+            <div class="form-group">
+                <label for="nama">Nama Lengkap</label>
+                <input type="text" id="nama" placeholder="Contoh: Budi Santoso" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="nama@email.com" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" minlength="6" placeholder="Minimal 6 karakter" required>
+            </div>
+            <button type="submit" class="btn">Daftar &amp; Lanjut Pesan</button>
+        </form>
+    </section>
+
+    <!-- STEP 2: FORM PEMESANAN + METODE PEMBAYARAN -->
+    <section id="orderCard" class="card hidden">
+        <h1>Pesan Polybag ALGOSEA</h1>
+        <p class="subtitle">Pilih paket pembelian (satuan atau grosir) sesuai kebutuhan tanaman Anda.</p>
+
+        <div class="pkg-grid" id="pkgGrid">
+            <div class="pkg active" data-qty="1" data-price="2500">
+                <strong>Satuan (1 pcs)</strong>
+                <span>Rp 2.500 / pcs</span>
+            </div>
+            <div class="pkg" data-qty="10" data-price="22000">
+                <strong>Paket 10 pcs</strong>
+                <span>Rp 22.000 (hemat)</span>
+            </div>
+            <div class="pkg" data-qty="50" data-price="100000">
+                <strong>Paket 50 pcs</strong>
+                <span>Rp 100.000 (kebun)</span>
+            </div>
+            <div class="pkg" data-qty="100" data-price="185000">
+                <strong>Paket 100 pcs</strong>
+                <span>Rp 185.000 (grosir)</span>
+            </div>
+        </div>
+
+        <form id="orderForm">
+            <div class="form-group">
+                <label for="jumlahPaket">Jumlah Paket</label>
+                <input type="number" id="jumlahPaket" value="1" min="1" required>
+            </div>
+            <div class="form-group">
+                <label for="alamat">Alamat Pengiriman</label>
+                <textarea id="alamat" rows="3" placeholder="Jalan, kecamatan, kota, nomor HP/WhatsApp" required></textarea>
+            </div>
+
+            <!-- METODE PEMBAYARAN: QRIS / TRANSFER -->
+            <div class="form-group">
+                <label>Metode Pembayaran</label>
+                <div class="pay-grid" id="payGrid">
+                    <div class="pay-option active" data-method="QRIS">QRIS</div>
+                    <div class="pay-option" data-method="Transfer Bank">Transfer Bank</div>
+                </div>
+            </div>
+
+            <div id="payInfoQris" class="pay-info" style="text-align: center;">
+                <strong>Pembayaran via QRIS</strong><br>
+                Silakan scan QRIS resmi ALGOSEA di bawah ini sesuai total pembayaran, lalu kirim bukti pembayarannya ke WhatsApp kami.<br>
+                <img src="src/qris.png" alt="QRIS ALGOSEA" style="width: 100%; max-width: 240px; height: auto; border-radius: 12px; margin-top: 12px; border: 1px solid #e2e8f0;">
+            </div>
+            <div id="payInfoTf" class="pay-info hidden">
+                <strong>Pembayaran via Transfer Bank</strong><br>
+                Bank: BSI<br>
+                No. Rekening: 7290866598<br>
+                Atas Nama: Salahudin
+            </div>
+
+            <div class="total-box">
+                <span>Total Pembayaran</span>
+                <span id="totalHarga">Rp 2.500</span>
+            </div>
+            <button type="submit" class="btn">Buat Pesanan &amp; Lanjut Bayar</button>
+            <button type="button" id="logoutBtn" class="btn btn-outline">Ganti Akun</button>
+        </form>
+        <div id="orderMsg" class="msg hidden"></div>
+    </section>
+
+    <!-- STEP 3: KONFIRMASI KIRIM BUKTI TF KE WA & UCAPAN TERIMA KASIH -->
+    <section id="confirmCard" class="card hidden">
+        <div class="thank-box">
+            <h1>Konfirmasi Pembayaran</h1>
+            <p class="subtitle">Pesanan Anda sudah dicatat. Silakan kirim bukti pembayaran (QRIS / Transfer) melalui WhatsApp agar segera kami proses.</p>
+
+            <div class="summary-list" id="summaryList"></div>
+
+            <a id="waLink" href="#" target="_blank" rel="noopener" class="btn btn-wa">
+                Kirim Bukti Pembayaran ke WhatsApp
+            </a>
+            <button type="button" id="alreadySentBtn" class="btn">
+                Saya Sudah Mengirim Bukti Pembayaran
+            </button>
+            <button type="button" id="backToOrderBtn" class="btn btn-outline">
+                Ubah Pesanan
+            </button>
+        </div>
+    </section>
+
+    <!-- STEP 4: UCAPAN TERIMA KASIH -->
+    <section id="thankCard" class="card hidden">
+        <div class="thank-box">
+            <div class="thank-icon">🌿</div>
+            <h1>Terima Kasih Banyak!</h1>
+            <p class="subtitle">
+                Terima kasih sudah mempercayai kami dengan memesan polybag ramah lingkungan <strong>ALGOSEA</strong>.
+                Tim kami akan segera memverifikasi bukti pembayaran Anda dan memproses pengiriman.
+            </p>
+            <div class="summary-list" id="thankSummary"></div>
+            <a href="index.html" class="btn">Kembali ke Beranda</a>
+            <button type="button" id="newOrderBtn" class="btn btn-outline">Pesan Lagi</button>
+        </div>
+    </section>
+
+    <script>
+        // ================= PENGATURAN NOMOR WHATSAPP =================
+        // Ganti dengan nomor WA kamu (format 628xxxxxxxxxx tanpa + atau 0 di depan)
+        const WA_NUMBER = '6287828859559';
+
+        const authCard = document.getElementById('authCard');
+        const orderCard = document.getElementById('orderCard');
+        const confirmCard = document.getElementById('confirmCard');
+        const thankCard = document.getElementById('thankCard');
+        const userLabel = document.getElementById('userLabel');
+        const totalEl = document.getElementById('totalHarga');
+        const jumlahInput = document.getElementById('jumlahPaket');
+        const orderMsg = document.getElementById('orderMsg');
+        const payInfoQris = document.getElementById('payInfoQris');
+        const payInfoTf = document.getElementById('payInfoTf');
+        const summaryList = document.getElementById('summaryList');
+        const thankSummary = document.getElementById('thankSummary');
+        const waLink = document.getElementById('waLink');
+
+        let selectedPrice = 2500;
+        let selectedQty = 1;
+        let selectedMethod = 'QRIS';
+        let lastOrder = null;
+
+        function formatRupiah(n) {
+            return 'Rp ' + n.toLocaleString('id-ID');
+        }
+
+        function updateTotal() {
+            const count = Math.max(1, parseInt(jumlahInput.value || '1', 10));
+            totalEl.textContent = formatRupiah(selectedPrice * count);
+        }
+
+        function showOrderView(user) {
+            authCard.classList.add('hidden');
+            confirmCard.classList.add('hidden');
+            thankCard.classList.add('hidden');
+            orderCard.classList.remove('hidden');
+            userLabel.textContent = user.email;
+            updateTotal();
+        }
+
+        // Cek apakah user sudah pernah register di browser ini
+        const savedUser = JSON.parse(localStorage.getItem('algosea_user') || 'null');
+        if (savedUser) showOrderView(savedUser);
+
+        document.getElementById('authForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = {
+                nama: document.getElementById('nama').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                password: document.getElementById('password').value
+            };
+            localStorage.setItem('algosea_user', JSON.stringify(user));
+            showOrderView(user);
+        });
+
+        document.querySelectorAll('.pkg').forEach((el) => {
+            el.addEventListener('click', () => {
+                document.querySelectorAll('.pkg').forEach(p => p.classList.remove('active'));
+                el.classList.add('active');
+                selectedQty = parseInt(el.dataset.qty, 10);
+                selectedPrice = parseInt(el.dataset.price, 10);
+                updateTotal();
+            });
+        });
+
+        document.querySelectorAll('.pay-option').forEach((el) => {
+            el.addEventListener('click', () => {
+                document.querySelectorAll('.pay-option').forEach(p => p.classList.remove('active'));
+                el.classList.add('active');
+                selectedMethod = el.dataset.method;
+                if (selectedMethod === 'QRIS') {
+                    payInfoQris.classList.remove('hidden');
+                    payInfoTf.classList.add('hidden');
+                } else {
+                    payInfoQris.classList.add('hidden');
+                    payInfoTf.classList.remove('hidden');
+                }
+            });
+        });
+
+        jumlahInput.addEventListener('input', updateTotal);
+
+        document.getElementById('orderForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = JSON.parse(localStorage.getItem('algosea_user') || '{}');
+            const count = Math.max(1, parseInt(jumlahInput.value || '1', 10));
+            const alamat = document.getElementById('alamat').value.trim();
+            const totalPcs = selectedQty * count;
+            const totalRp = selectedPrice * count;
+
+            lastOrder = {
+                id: 'ALG-' + Date.now().toString().slice(-6),
+                nama: user.nama || '-',
+                email: user.email || '-',
+                totalPcs,
+                totalRp,
+                metode: selectedMethod,
+                alamat,
+                waktu: new Date().toLocaleString('id-ID')
+            };
+
+            // Simpan sementara di browser (localStorage) sebagai riwayat pesanan
+            const orders = JSON.parse(localStorage.getItem('algosea_orders') || '[]');
+            orders.push(lastOrder);
+            localStorage.setItem('algosea_orders', JSON.stringify(orders));
+
+            const summaryHtml =
+                `<strong>ID Pesanan:</strong> ${lastOrder.id}<br>` +
+                `<strong>Nama:</strong> ${lastOrder.nama}<br>` +
+                `<strong>Jumlah:</strong> ${lastOrder.totalPcs} pcs polybag ALGOSEA<br>` +
+                `<strong>Metode Bayar:</strong> ${lastOrder.metode}<br>` +
+                `<strong>Total:</strong> ${formatRupiah(lastOrder.totalRp)}<br>` +
+                `<strong>Alamat:</strong> ${lastOrder.alamat}`;
+
+            summaryList.innerHTML = summaryHtml;
+            thankSummary.innerHTML = summaryHtml;
+
+            const waText = encodeURIComponent(
+                `Halo ALGOSEA, saya mau konfirmasi pembayaran pesanan:\n` +
+                `ID Pesanan: ${lastOrder.id}\n` +
+                `Nama: ${lastOrder.nama}\n` +
+                `Jumlah: ${lastOrder.totalPcs} pcs\n` +
+                `Metode: ${lastOrder.metode}\n` +
+                `Total: ${formatRupiah(lastOrder.totalRp)}\n` +
+                `Alamat: ${lastOrder.alamat}\n\n` +
+                `Berikut saya lampirkan bukti pembayarannya:`
+            );
+            waLink.href = `https://wa.me/${WA_NUMBER}?text=${waText}`;
+
+            orderCard.classList.add('hidden');
+            confirmCard.classList.remove('hidden');
+        });
+
+        document.getElementById('alreadySentBtn').addEventListener('click', () => {
+            confirmCard.classList.add('hidden');
+            thankCard.classList.remove('hidden');
+        });
+
+        document.getElementById('backToOrderBtn').addEventListener('click', () => {
+            confirmCard.classList.add('hidden');
+            orderCard.classList.remove('hidden');
+        });
+
+        document.getElementById('newOrderBtn').addEventListener('click', () => {
+            thankCard.classList.add('hidden');
+            orderCard.classList.remove('hidden');
+            orderMsg.classList.add('hidden');
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('algosea_user');
+            orderCard.classList.add('hidden');
+            confirmCard.classList.add('hidden');
+            thankCard.classList.add('hidden');
+            authCard.classList.remove('hidden');
+            userLabel.textContent = '';
+            orderMsg.classList.add('hidden');
+        });
+    </script>
+</body>
+</html> 
