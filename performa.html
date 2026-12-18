@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performa Penjualan — ALGOSEA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: #fdf5e6;
+            color: #15120f;
+            padding: 20px 16px;
+        }
+        .wrap { max-width: 760px; margin: 0 auto; }
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .top a { color: #1b4332; text-decoration: none; font-weight: 700; }
+        .perf-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            border-top: 4px solid #ee4d2d;
+            margin-bottom: 20px;
+        }
+        .perf-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .perf-header h1 { font-size: 1.25rem; color: #1b4332; }
+        .perf-date { font-size: 0.85rem; color: #6c757d; }
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            text-align: center;
+        }
+        .metric { padding: 8px 6px; position: relative; }
+        .metric:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            top: 15%;
+            height: 70%;
+            width: 1px;
+            background: #e2e8f0;
+        }
+        .metric .val { font-size: 1.35rem; font-weight: 700; color: #ee4d2d; }
+        .metric .lbl { font-size: 0.85rem; color: #555; margin-top: 4px; }
+        .table-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            overflow-x: auto;
+        }
+        .table-card h2 { font-size: 1.05rem; color: #1b4332; margin-bottom: 12px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th, td { padding: 10px 8px; border-bottom: 1px solid #eef2f0; text-align: left; }
+        th { color: #1b4332; background: #f4f7f4; }
+        .actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+        button {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-weight: 700;
+            cursor: pointer;
+            background: #1b4332;
+            color: #fff;
+        }
+        button.danger { background: #b91c1c; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="top">
+            <a href="index.html">&larr; Beranda</a>
+            <a href="pesan.html">Ke Halaman Pesan &rarr;</a>
+        </div>
+
+        <section class="perf-card">
+            <div class="perf-header">
+                <h1>Performa Saya</h1>
+                <span class="perf-date" id="perfDate"></span>
+            </div>
+            <div class="metrics">
+                <div class="metric">
+                    <div class="val" id="mClicks">0</div>
+                    <div class="lbl">Klik</div>
+                </div>
+                <div class="metric">
+                    <div class="val" id="mOrders">0</div>
+                    <div class="lbl">Pesanan</div>
+                </div>
+                <div class="metric">
+                    <div class="val" id="mRevenue">Rp 0</div>
+                    <div class="lbl">Total Penjualan</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="table-card">
+            <h2>Riwayat Pesanan (Lokal Browser)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nama</th>
+                        <th>Qty</th>
+                        <th>Metode</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="orderRows"></tbody>
+            </table>
+            <div class="actions">
+                <button type="button" id="resetBtn" class="danger">Reset Data Lokal</button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const orders = JSON.parse(localStorage.getItem('algosea_orders') || '[]');
+        const clicks = Number(localStorage.getItem('algosea_clicks') || '0');
+        const totalRevenue = orders.reduce((sum, o) => sum + Number(o.totalRp || 0), 0);
+
+        document.getElementById('perfDate').textContent =
+            'tanggal ' + new Date().toLocaleDateString('id-ID');
+        document.getElementById('mClicks').textContent = clicks.toLocaleString('id-ID');
+        document.getElementById('mOrders').textContent = orders.length.toLocaleString('id-ID');
+        document.getElementById('mRevenue').textContent =
+            'Rp ' + totalRevenue.toLocaleString('id-ID');
+
+        const tbody = document.getElementById('orderRows');
+        if (orders.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5">Belum ada pesanan tercatat di browser ini.</td></tr>';
+        } else {
+            tbody.innerHTML = orders.slice().reverse().map(o => `
+                <tr>
+                    <td>${o.id || '-'}</td>
+                    <td>${o.nama || '-'}</td>
+                    <td>${o.totalPcs || 0} pcs</td>
+                    <td>${o.metode || '-'}</td>
+                    <td>Rp ${Number(o.totalRp || 0).toLocaleString('id-ID')}</td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            localStorage.removeItem('algosea_orders');
+            localStorage.removeItem('algosea_clicks');
+            location.reload();
+        });
+
+        const ADMIN_PIN = 'FirdaChan'; // ganti PIN admin kamu
+        if (sessionStorage.getItem('algosea_admin_ok') !== '1') {
+            const inputPin = prompt('Masukkan PIN Admin ALGOSEA:');
+            if (inputPin !== ADMIN_PIN) {
+                document.body.innerHTML = '<p style="padding:24px;font-family:Roboto,sans-serif;">Akses khusus admin.</p>';
+                throw new Error('Unauthorized');
+            }
+            sessionStorage.setItem('algosea_admin_ok', '1');
+        }
+    </script>
+</body>
+</html>
